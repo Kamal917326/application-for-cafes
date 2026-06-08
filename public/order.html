@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MenuAR - Order</title>
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --accent: #ffd166;
+      --background: #faf8f3;
+      --card: #ffffff;
+      --border: #e8e4da;
+      --muted: #706b62;
+      --veg-bg: #eaf3de;
+      --veg: #27500a;
+      --calorie-bg: #fff8e7;
+      --calorie: #b07800;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #ece7dc;
+      color: var(--primary);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--background);
+      padding-bottom: 112px;
+      box-shadow: 0 20px 60px rgba(26, 26, 46, 0.16);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      background: var(--card);
+      border-bottom: 0.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .back {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--background);
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .table-pill {
+      background: var(--accent);
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.84rem;
+    }
+
+    main { padding: 18px 20px; }
+
+    .item, .summary, .requests, .empty {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(26, 26, 46, 0.05);
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .emoji {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--background);
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+    }
+
+    .item h2 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .price {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--background);
+      padding: 6px;
+      border-radius: 999px;
+    }
+
+    .qty button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .qty span {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .summary, .requests {
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .summary-row.total {
+      color: var(--primary);
+      border-top: 0.5px solid var(--border);
+      margin-top: 6px;
+      padding-top: 14px;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 0.5px solid var(--border);
+      background: var(--background);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      resize: vertical;
+      font: inherit;
+      outline: none;
+      background: var(--background);
+      color: var(--primary);
+    }
+
+    .fixed-button {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(390px, calc(100vw - 32px));
+      border: none;
+      border-radius: 28px;
+      background: var(--primary);
+      color: white;
+      font: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 17px 20px;
+      box-shadow: 0 18px 45px rgba(26, 26, 46, 0.32);
+      cursor: pointer;
+    }
+
+    .fixed-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .empty {
+      padding: 44px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty h2 { color: var(--primary); margin: 0 0 8px; }
+
+    .menu-link {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 900;
+    }
+
+    .success {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--background);
+      display: none;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .success.open { display: grid; }
+
+    .check {
+      width: 94px;
+      height: 94px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--veg-bg);
+      color: var(--veg);
+      display: grid;
+      place-items: center;
+      font-size: 3rem;
+      font-weight: 900;
+    }
+
+    .success h2 {
+      font-size: 2rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .order-number {
+      display: inline-block;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 900;
+      margin: 12px 0 22px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+      width: min(330px, 100%);
+      margin: 0 auto;
+    }
+
+    .step {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <a class="back" id="backLink" href="/menu" aria-label="Back to menu">‹</a>
+      <h1>Your order</h1>
+      <span class="table-pill" id="tablePill">Table 1</span>
+    </header>
+    <main id="orderContent"></main>
+  </div>
+
+  <button class="fixed-button" id="placeOrder">Place order</button>
+
+  <section class="success" id="successScreen">
+    <div>
+      <div class="check">✓</div>
+      <h2>Order placed!</h2>
+      <p>Your kitchen team has received your order.</p>
+      <div class="order-number" id="orderNumber">ORD-0000</div>
+      <div class="steps">
+        <div class="step">Received ✓</div>
+        <div class="step">Preparing 🍳</div>
+        <div class="step">Ready to serve 🍽</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('restaurant') || 'la-cucina-verde';
+    const table = params.get('table') || '1';
+    const cartKey = 'menuar_cart';
+    const serviceRate = 0.125;
+    const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+    let selectedRequests = [];
+
+    document.getElementById('tablePill').textContent = `Table ${table}`;
+    document.getElementById('backLink').href = `/menu?restaurant=${encodeURIComponent(slug)}&table=${encodeURIComponent(table)}`;
+    document.getElementById('placeOrder').addEventListener('click', placeOrder);
+
+    render();
+
+    function render() {
+      const cart = readCart();
+      const content = document.getElementById('orderContent');
+      const placeButton = document.getElementById('placeOrder');
+      if (!cart.length) {
+        content.innerHTML = `
+          <div class="empty">
+            <h2>Your basket is empty</h2>
+            <p>Add a few dishes from the AR menu first.</p>
+            <a class="menu-link" href="/menu?restaurant=${encodeURIComponent(slug)}&table=${encodeURIComponent(table)}">Back to menu</a>
+          </div>
+        `;
+        placeButton.disabled = true;
+        placeButton.textContent = 'Place order';
+        return;
+      }
+
+      const subtotal = getSubtotal(cart);
+      const service = subtotal * serviceRate;
+      const total = subtotal + service;
+      content.innerHTML = `
+        <section>
+          ${cart.map(renderItem).join('')}
+        </section>
+        <section class="summary">
+          <h2 class="section-title">Order summary</h2>
+          <div class="summary-row"><span>Subtotal</span><strong>${currency.format(subtotal)}</strong></div>
+          <div class="summary-row"><span>Service charge (12.5%)</span><strong>${currency.format(service)}</strong></div>
+          <div class="summary-row total"><span>Total</span><strong>${currency.format(total)}</strong></div>
+        </section>
+        <section class="requests">
+          <h2 class="section-title">Special requests</h2>
+          <div class="chips">
+            ${['Extra spicy', 'Less salt', 'Dressing on the side', 'Serve all together'].map((label) => `
+              <button class="chip ${selectedRequests.includes(label) ? 'active' : ''}" data-request="${label}">${label}</button>
+            `).join('')}
+          </div>
+          <textarea id="notes" placeholder="Kitchen notes, allergies, timing..."></textarea>
+        </section>
+      `;
+      document.querySelectorAll('[data-change]').forEach((button) => {
+        button.addEventListener('click', () => updateQuantity(Number(button.dataset.id), Number(button.dataset.change)));
+      });
+      document.querySelectorAll('[data-request]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const label = button.dataset.request;
+          selectedRequests = selectedRequests.includes(label)
+            ? selectedRequests.filter((item) => item !== label)
+            : [...selectedRequests, label];
+          button.classList.toggle('active');
+        });
+      });
+      placeButton.disabled = false;
+      placeButton.textContent = `Place order • ${currency.format(total)}`;
+    }
+
+    function renderItem(item) {
+      return `
+        <article class="item">
+          <div class="emoji">${item.emoji || '🍽️'}</div>
+          <div>
+            <h2>${escapeHtml(item.name)}</h2>
+            <div class="price">${currency.format(item.price)} each</div>
+          </div>
+          <div class="qty">
+            <button data-id="${item.id}" data-change="-1">−</button>
+            <span>${item.quantity}</span>
+            <button data-id="${item.id}" data-change="1">+</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function updateQuantity(id, change) {
+      const cart = readCart()
+        .map((item) => item.id === id ? { ...item, quantity: item.quantity + change } : item)
+        .filter((item) => item.quantity > 0);
+      sessionStorage.setItem(cartKey, JSON.stringify(cart));
+      render();
+    }
+
+    function placeOrder() {
+      const cart = readCart();
+      if (!cart.length) return;
+      const random = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('orderNumber').textContent = `ORD-${random}`;
+      sessionStorage.removeItem(cartKey);
+      document.getElementById('successScreen').classList.add('open');
+      document.getElementById('placeOrder').style.display = 'none';
+    }
+
+    function readCart() {
+      try {
+        return JSON.parse(sessionStorage.getItem(cartKey) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function getSubtotal(cart) {
+      return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

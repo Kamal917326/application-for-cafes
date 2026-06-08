@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MenuAR - Menu</title>
+  <script type="module" src="/vendor/model-viewer/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --accent: #ffd166;
+      --background: #faf8f3;
+      --card: #ffffff;
+      --border: #e8e4da;
+      --muted: #706b62;
+      --veg-bg: #eaf3de;
+      --veg: #27500a;
+      --nonveg-bg: #fcebeb;
+      --nonveg: #791f1f;
+      --allergen-bg: #fdecea;
+      --allergen: #a02b2b;
+      --calorie-bg: #fff8e7;
+      --calorie: #b07800;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #ece7dc;
+      color: var(--primary);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--background);
+      padding-bottom: 110px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(26, 26, 46, 0.16);
+    }
+
+    header {
+      padding: 22px 20px 18px;
+      background:
+        radial-gradient(circle at top right, rgba(255, 209, 102, 0.45), transparent 35%),
+        var(--primary);
+      color: white;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .address {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .table-badge {
+      background: var(--accent);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(255, 209, 102, 0.28);
+    }
+
+    .search-wrap {
+      padding: 18px 20px 10px;
+    }
+
+    .search {
+      width: 100%;
+      border: 0.5px solid var(--border);
+      background: var(--card);
+      padding: 15px 18px;
+      border-radius: 22px;
+      font-size: 1rem;
+      color: var(--primary);
+      outline: none;
+      box-shadow: 0 8px 22px rgba(26, 26, 46, 0.04);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 20px 16px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: 0.5px solid var(--border);
+      background: var(--card);
+      color: var(--primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main {
+      padding: 0 20px;
+    }
+
+    .category-title {
+      margin: 18px 0 10px;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .dish-card {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 14px;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(26, 26, 46, 0.05);
+      cursor: pointer;
+    }
+
+    .dish-emoji {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--background);
+      font-size: 1.9rem;
+    }
+
+    .dish-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .dish-name {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .dish-price {
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      color: var(--muted);
+      margin: 5px 0 10px;
+      line-height: 1.35;
+      font-size: 0.88rem;
+    }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.cal { background: var(--calorie-bg); color: var(--calorie); }
+    .chip.veg { background: var(--veg-bg); color: var(--veg); }
+    .chip.nonveg { background: var(--nonveg-bg); color: var(--nonveg); }
+    .chip.allergen { background: var(--allergen-bg); color: var(--allergen); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: currentColor;
+    }
+
+    .add-btn, .primary-btn, .secondary-btn {
+      border: none;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .add-btn {
+      margin-left: auto;
+      background: var(--primary);
+      color: white;
+      padding: 7px 11px;
+      box-shadow: 0 8px 16px rgba(26, 26, 46, 0.18);
+    }
+
+    .cart-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      width: min(390px, calc(100vw - 32px));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--primary);
+      color: white;
+      border-radius: 26px;
+      padding: 12px 14px 12px 18px;
+      box-shadow: 0 18px 45px rgba(26, 26, 46, 0.32);
+      z-index: 10;
+    }
+
+    .cart-bar.hidden { display: none; }
+    .cart-meta strong { display: block; }
+    .cart-meta span { color: rgba(255, 255, 255, 0.72); font-size: 0.82rem; }
+
+    .cart-link {
+      color: var(--primary);
+      background: var(--accent);
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 46, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+
+    .sheet-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: min(430px, 100vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      transform: translate(-50%, 100%);
+      transition: transform 0.24s ease;
+      background: var(--card);
+      border-radius: 30px 30px 0 0;
+      padding: 10px 22px 28px;
+      z-index: 21;
+      box-shadow: 0 -18px 50px rgba(26, 26, 46, 0.22);
+    }
+
+    .sheet.open { transform: translate(-50%, 0); }
+    .grabber { width: 52px; height: 5px; background: #ddd5c7; border-radius: 999px; margin: 0 auto 18px; }
+
+    .sheet-hero {
+      text-align: center;
+      font-size: 4.5rem;
+      margin: 0 auto 12px;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 34px;
+      background: var(--background);
+    }
+
+    .sheet h2 {
+      text-align: center;
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .sheet-price {
+      text-align: center;
+      font-weight: 900;
+      color: var(--calorie);
+      margin: 5px 0 12px;
+    }
+
+    .sheet-desc {
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+
+    .nutrition {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .nutri-card {
+      background: var(--background);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .nutri-card strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .nutri-card span {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .sheet-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 18px;
+      font-size: 1rem;
+    }
+
+    .secondary-btn {
+      background: var(--accent);
+      color: var(--primary);
+      padding: 15px 18px;
+      font-size: 1rem;
+    }
+
+    .ar-screen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(255, 209, 102, 0.16), transparent 35%),
+        #05050b;
+      color: white;
+      z-index: 40;
+      display: none;
+      padding: 24px;
+    }
+
+    .ar-screen.open {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .close-ar {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .viewfinder {
+      width: min(330px, 82vw);
+      height: min(330px, 82vw);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+    }
+
+    .corner {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .tl { top: 14px; left: 14px; border-width: 4px 0 0 4px; }
+    .tr { top: 14px; right: 14px; border-width: 4px 4px 0 0; }
+    .bl { bottom: 14px; left: 14px; border-width: 0 0 4px 4px; }
+    .br { bottom: 14px; right: 14px; border-width: 0 4px 4px 0; }
+
+    .scan-line {
+      position: absolute;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+      animation: scan 2.2s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0%, 100% { top: 18%; }
+      50% { top: 82%; }
+    }
+
+    .floating-dish {
+      font-size: 7rem;
+      filter: drop-shadow(0 18px 28px rgba(255, 209, 102, 0.24));
+      animation: float 2.7s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-12px) scale(1.06); }
+    }
+
+    .ar-meta {
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .ar-meta h2 { margin: 0 0 12px; }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 42px 16px;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topline">
+        <div>
+          <h1 id="restaurantName">MenuAR</h1>
+          <p class="address" id="restaurantAddress">Loading menu...</p>
+        </div>
+        <div class="table-badge" id="tableBadge">Table</div>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <input class="search" id="searchInput" type="search" placeholder="Search dishes, ingredients...">
+    </div>
+
+    <nav class="tabs" id="categoryTabs"></nav>
+    <main id="menuContent"></main>
+  </div>
+
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="cart-meta">
+      <strong id="cartTotal">£0.00</strong>
+      <span id="cartCount">0 items</span>
+    </div>
+    <a class="cart-link" id="viewOrderLink" href="/order">View order →</a>
+  </div>
+
+  <div class="sheet-overlay" id="sheetOverlay"></div>
+  <section class="sheet" id="dishSheet" aria-modal="true">
+    <div class="grabber"></div>
+    <div class="sheet-hero" id="sheetEmoji">🍽️</div>
+    <h2 id="sheetName"></h2>
+    <div class="sheet-price" id="sheetPrice"></div>
+    <p class="sheet-desc" id="sheetDesc"></p>
+    <div class="nutrition" id="nutritionGrid"></div>
+    <div class="chips" id="allergenTags"></div>
+    <model-viewer id="modelViewer" style="display:none;width:100%;height:220px" camera-controls ar></model-viewer>
+    <div class="sheet-actions">
+      <button class="secondary-btn" id="arButton">View on your table in AR</button>
+      <button class="primary-btn" id="sheetAddButton">Add to order</button>
+    </div>
+  </section>
+
+  <div class="ar-screen" id="arScreen">
+    <button class="close-ar" id="closeAr" aria-label="Close AR">×</button>
+    <div class="viewfinder">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <span class="scan-line"></span>
+      <div class="floating-dish" id="arEmoji">🍽️</div>
+    </div>
+    <div class="ar-meta">
+      <h2 id="arName"></h2>
+      <div class="chips" style="justify-content:center">
+        <span class="chip cal" id="arCalories"></span>
+        <span class="chip cal" id="arProtein"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('restaurant') || 'la-cucina-verde';
+    const table = params.get('table') || '1';
+    const cartKey = 'menuar_cart';
+    let menuData = null;
+    let activeCategory = 'All';
+    let selectedDish = null;
+
+    const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+
+    document.getElementById('viewOrderLink').href = `/order?restaurant=${encodeURIComponent(slug)}&table=${encodeURIComponent(table)}`;
+    document.getElementById('searchInput').addEventListener('input', renderMenu);
+    document.getElementById('sheetOverlay').addEventListener('click', closeSheet);
+    document.getElementById('arButton').addEventListener('click', openAr);
+    document.getElementById('closeAr').addEventListener('click', () => document.getElementById('arScreen').classList.remove('open'));
+    document.getElementById('sheetAddButton').addEventListener('click', () => selectedDish && addToCart(selectedDish));
+
+    loadMenu();
+    updateCartBar();
+
+    async function loadMenu() {
+      try {
+        const response = await fetch(`/api/menu/${encodeURIComponent(slug)}?table=${encodeURIComponent(table)}`);
+        const payload = await response.json();
+        if (!payload.success) throw new Error(payload.error || 'Unable to load menu');
+        menuData = payload.data;
+        document.getElementById('restaurantName').textContent = menuData.restaurant.name;
+        document.getElementById('restaurantAddress').textContent = menuData.restaurant.address || 'Welcome';
+        document.getElementById('tableBadge').textContent = menuData.table ? `Table ${menuData.table.table_number}` : 'Menu';
+        renderTabs();
+        renderMenu();
+      } catch (err) {
+        document.getElementById('menuContent').innerHTML = `<div class="empty">${err.message}</div>`;
+      }
+    }
+
+    function renderTabs() {
+      const tabs = ['All', ...menuData.categories.map((category) => category.name)];
+      document.getElementById('categoryTabs').innerHTML = tabs.map((tab) => `
+        <button class="tab ${tab === activeCategory ? 'active' : ''}" data-tab="${tab}">${tab}</button>
+      `).join('');
+      document.querySelectorAll('.tab').forEach((button) => {
+        button.addEventListener('click', () => {
+          activeCategory = button.dataset.tab;
+          renderTabs();
+          renderMenu();
+        });
+      });
+    }
+
+    function renderMenu() {
+      if (!menuData) return;
+      const term = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sections = menuData.categories
+        .map((category) => {
+          const dishes = category.dishes.filter((dish) => {
+            const matchesCategory = activeCategory === 'All' || category.name === activeCategory;
+            const searchable = `${dish.name} ${dish.description}`.toLowerCase();
+            return matchesCategory && (!term || searchable.includes(term));
+          });
+          return { ...category, dishes };
+        })
+        .filter((category) => category.dishes.length);
+
+      if (!sections.length) {
+        document.getElementById('menuContent').innerHTML = '<div class="empty">No dishes match your search.</div>';
+        return;
+      }
+
+      document.getElementById('menuContent').innerHTML = sections.map((category) => `
+        <section>
+          <h2 class="category-title">${category.name}</h2>
+          ${category.dishes.map(renderDishCard).join('')}
+        </section>
+      `).join('');
+
+      document.querySelectorAll('.dish-card').forEach((card) => {
+        card.addEventListener('click', () => openSheet(Number(card.dataset.id)));
+      });
+      document.querySelectorAll('.add-btn').forEach((button) => {
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const dish = menuData.dishes.find((item) => item.id === Number(button.dataset.id));
+          addToCart(dish);
+        });
+      });
+    }
+
+    function renderDishCard(dish) {
+      return `
+        <article class="dish-card" data-id="${dish.id}">
+          <div class="dish-emoji">${dish.emoji || '🍽️'}</div>
+          <div>
+            <div class="dish-top">
+              <h3 class="dish-name">${escapeHtml(dish.name)}</h3>
+              <span class="dish-price">${currency.format(dish.price)}</span>
+            </div>
+            <p class="dish-desc">${escapeHtml(dish.description || '')}</p>
+            <div class="chips">
+              <span class="chip cal">${dish.calories || 0} kcal</span>
+              <span class="chip ${dish.is_vegetarian ? 'veg' : 'nonveg'}"><span class="dot"></span>${dish.is_vegetarian ? 'Veg' : 'Non-veg'}</span>
+              <button class="add-btn" data-id="${dish.id}">+ Add</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openSheet(dishId) {
+      selectedDish = menuData.dishes.find((dish) => dish.id === dishId);
+      if (!selectedDish) return;
+      track('dish_view', selectedDish.id);
+      document.getElementById('sheetEmoji').textContent = selectedDish.emoji || '🍽️';
+      document.getElementById('sheetName').textContent = selectedDish.name;
+      document.getElementById('sheetPrice').textContent = currency.format(selectedDish.price);
+      document.getElementById('sheetDesc').textContent = selectedDish.description || '';
+      document.getElementById('nutritionGrid').innerHTML = [
+        ['Calories', `${selectedDish.calories || 0} kcal`],
+        ['Protein', `${selectedDish.protein_g || 0}g`],
+        ['Carbs', `${selectedDish.carbs_g || 0}g`],
+        ['Quantity', `${selectedDish.quantity_g || 0}g`]
+      ].map(([label, value]) => `<div class="nutri-card"><strong>${value}</strong><span>${label}</span></div>`).join('');
+      document.getElementById('allergenTags').innerHTML = selectedDish.allergens.length
+        ? selectedDish.allergens.map((allergen) => `<span class="chip allergen">${allergen.icon || '⚠️'} ${escapeHtml(allergen.name)}</span>`).join('')
+        : '<span class="chip veg">No listed allergens</span>';
+
+      const modelViewer = document.getElementById('modelViewer');
+      if (selectedDish.ar_model_url) {
+        modelViewer.src = selectedDish.ar_model_url;
+        modelViewer.alt = `${selectedDish.name} 3D preview`;
+        modelViewer.style.display = 'block';
+      } else {
+        modelViewer.style.display = 'none';
+      }
+
+      document.getElementById('sheetOverlay').classList.add('open');
+      document.getElementById('dishSheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetOverlay').classList.remove('open');
+      document.getElementById('dishSheet').classList.remove('open');
+    }
+
+    function openAr() {
+      if (!selectedDish) return;
+      track('ar_view', selectedDish.id);
+      document.getElementById('arEmoji').textContent = selectedDish.emoji || '🍽️';
+      document.getElementById('arName').textContent = selectedDish.name;
+      document.getElementById('arCalories').textContent = `${selectedDish.calories || 0} kcal`;
+      document.getElementById('arProtein').textContent = `${selectedDish.protein_g || 0}g protein`;
+      document.getElementById('arScreen').classList.add('open');
+    }
+
+    function addToCart(dish) {
+      const cart = readCart();
+      const existing = cart.find((item) => item.id === dish.id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          id: dish.id,
+          name: dish.name,
+          price: dish.price,
+          emoji: dish.emoji || '🍽️',
+          quantity: 1
+        });
+      }
+      sessionStorage.setItem(cartKey, JSON.stringify(cart));
+      track('add_to_order', dish.id);
+      updateCartBar();
+      closeSheet();
+    }
+
+    function readCart() {
+      try {
+        return JSON.parse(sessionStorage.getItem(cartKey) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function updateCartBar() {
+      const cart = readCart();
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      document.getElementById('cartBar').classList.toggle('hidden', count === 0);
+      document.getElementById('cartCount').textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+      document.getElementById('cartTotal').textContent = currency.format(total);
+    }
+
+    function track(event_type, dish_id) {
+      fetch('/api/menu/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, table, dish_id, event_type })
+      }).catch(() => {});
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
