@@ -30,6 +30,15 @@ app.get('/', (req, res) => res.redirect('/menu?restaurant=la-cucina-verde&table=
 app.get('/menu', (req, res) => res.sendFile(path.join(__dirname, '../public/menu.html')));
 app.get('/order', (req, res) => res.sendFile(path.join(__dirname, '../public/order.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, '../public/dashboard.html')));
+app.get('/api/config', (req, res) => {
+  const fallbackBaseUrl = `${req.protocol}://${req.get('host')}`;
+  res.json({
+    success: true,
+    data: {
+      public_base_url: process.env.PUBLIC_BASE_URL || fallbackBaseUrl
+    }
+  });
+});
 
 app.use('/api/menu', menuRoutes);
 app.use('/api/dishes', dishesRoutes);

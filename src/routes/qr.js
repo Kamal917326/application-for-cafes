@@ -91,11 +91,16 @@ function ensureTable(restaurantId, tableNumber) {
 
 function buildMenuUrl(req, slug, tableNumber) {
   const explicitBase = req.query.base_url || req.body.base_url;
-  const baseUrl = explicitBase || `${req.protocol}://${req.get('host')}`;
+  const baseUrl = normalizeBaseUrl(explicitBase || process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`);
   const url = new URL('/menu', baseUrl);
   url.searchParams.set('restaurant', slug);
   url.searchParams.set('table', tableNumber);
   return url.toString();
+}
+
+function normalizeBaseUrl(value) {
+  const url = new URL(value);
+  return url.origin;
 }
 
 module.exports = router;

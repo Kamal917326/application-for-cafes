@@ -492,6 +492,7 @@
     let categories = [];
     let dishes = [];
     let analytics = null;
+    let appConfig = { public_base_url: window.location.origin };
     let currentFilter = 'all';
     let currentView = 'dashboard';
     let editingId = null;
@@ -518,11 +519,15 @@
     init();
 
     async function init() {
-      const restaurantsPayload = await getJson('/api/restaurants');
+      const [configPayload, restaurantsPayload] = await Promise.all([
+        getJson('/api/config'),
+        getJson('/api/restaurants')
+      ]);
+      appConfig = configPayload.data;
       restaurant = restaurantsPayload.data[0];
       if (!restaurant) throw new Error('No restaurants found');
       document.getElementById('restaurantLabel').textContent = `${restaurant.name} • ${restaurant.address || restaurant.slug}`;
-      document.getElementById('restaurantUrl').value = `${window.location.origin}/menu?restaurant=${restaurant.slug}`;
+      document.getElementById('restaurantUrl').value = `${appConfig.public_base_url}/menu?restaurant=${restaurant.slug}`;
       await Promise.all([loadMenuMeta(), loadDishes(), loadAnalytics()]);
       renderStats();
       renderCategoryOptions();
@@ -709,12 +714,13 @@
     async function generateQrCodes(event) {
       event.preventDefault();
       const tableCount = Number(document.getElementById('tableCount').value || 1);
-      const baseUrl = new URL(document.getElementById('restaurantUrl').value || window.location.origin, window.location.origin);
+      const urlInput = document.getElementById('restaurantUrl').value.trim();
+      const baseUrl = urlInput ? new URL(urlInput, window.location.origin).origin : '';
       const grid = document.getElementById('qrGrid');
       grid.innerHTML = '<p class="muted">Generating QR codes...</p>';
       const cards = [];
       for (let table = 1; table <= tableCount; table += 1) {
-        const src = `/api/qr/generate?restaurant_id=${restaurant.id}&table=${table}&format=png&base_url=${encodeURIComponent(baseUrl.origin)}`;
+        const src = `/api/qr/generate?restaurant_id=${restaurant.id}&table=${table}&format=png${baseUrl ? `&base_url=${encodeURIComponent(baseUrl)}` : ''}`;
         cards.push(`
           <div class="qr-card">
             <img src="${src}" alt="Table ${table} QR code">
