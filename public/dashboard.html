@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MenuAR - Dashboard</title>
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --accent: #ffd166;
+      --background: #faf8f3;
+      --card: #ffffff;
+      --border: #e8e4da;
+      --muted: #706b62;
+      --veg-bg: #eaf3de;
+      --veg: #27500a;
+      --nonveg-bg: #fcebeb;
+      --nonveg: #791f1f;
+      --allergen-bg: #fdecea;
+      --allergen: #a02b2b;
+      --calorie-bg: #fff8e7;
+      --calorie: #b07800;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--primary);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    .sidebar {
+      background: var(--primary);
+      color: white;
+      padding: 26px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin-bottom: 30px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: var(--accent);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      background: transparent;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font: inherit;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav button.active, .nav button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .content {
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .primary-btn, .ghost-btn, .danger-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary-btn { background: var(--primary); color: white; }
+    .ghost-btn { background: var(--accent); color: var(--primary); }
+    .danger-btn { background: var(--allergen-bg); color: var(--allergen); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat, .panel {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(26, 26, 46, 0.05);
+    }
+
+    .stat {
+      padding: 18px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      margin-top: 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel.hidden, .view.hidden { display: none; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--primary);
+      background: #fffdf8;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter {
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: var(--card);
+      color: var(--primary);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 0.5px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    td .desc {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 3px;
+      max-width: 320px;
+    }
+
+    .emoji {
+      font-size: 1.7rem;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--background);
+      border-radius: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .veg { background: var(--veg-bg); color: var(--veg); }
+    .nonveg { background: var(--nonveg-bg); color: var(--nonveg); }
+    .active { background: var(--veg-bg); color: var(--veg); }
+    .hidden-badge { background: var(--calorie-bg); color: var(--calorie); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-actions button, .status-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .status-btn { background: transparent; padding: 0; }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .qr-card {
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--card);
+      text-align: center;
+    }
+
+    .qr-card img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .qr-card a {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fffdf8;
+      font-weight: 800;
+    }
+
+    .muted { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+      }
+      .nav { grid-template-columns: repeat(3, 1fr); }
+      .content { padding: 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .form-grid, .analytics-grid { grid-template-columns: 1fr; }
+      .span-2, .span-4 { grid-column: span 1; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { flex-direction: column; }
+      .stats { grid-template-columns: 1fr; }
+      .nav { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">AR</span> MenuAR</div>
+      <nav class="nav" id="nav">
+        <button class="active" data-view="dashboard">Dashboard</button>
+        <button data-view="menu">Menu</button>
+        <button data-view="qr">QR Codes</button>
+        <button data-view="analytics">Analytics</button>
+        <button data-view="orders">Orders</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p class="subtitle" id="restaurantLabel">Loading restaurant...</p>
+        </div>
+        <button class="primary-btn" id="addDishToggle">Add dish</button>
+      </div>
+
+      <section class="stats" id="statsRow"></section>
+
+      <section class="panel hidden" id="dishFormPanel">
+        <h2 class="section-title">Add dish</h2>
+        <form id="dishForm" class="form-grid">
+          <label>Name<input name="name" required placeholder="Wild mushroom risotto"></label>
+          <label>Price<input name="price" required type="number" step="0.01" placeholder="12.95"></label>
+          <label>Category<select name="category_id" id="categorySelect"></select></label>
+          <label>Type<select name="type"><option value="veg">Veg</option><option value="nonveg">Non-veg</option></select></label>
+          <label>Calories<input name="calories" type="number" value="450"></label>
+          <label>Protein (g)<input name="protein_g" type="number" step="0.1" value="18"></label>
+          <label class="span-2">Allergens comma separated<input name="allergens" placeholder="Milk, Nuts"></label>
+          <label class="span-4">Description<textarea name="description" required placeholder="Describe the dish..."></textarea></label>
+          <div class="span-4">
+            <button class="ghost-btn" type="submit">Save dish</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="dashboardView">
+        <div class="panel">
+          <h2 class="section-title">Today at a glance</h2>
+          <p class="muted">Use the sidebar to manage menu items, generate QR codes, and inspect AR engagement.</p>
+        </div>
+      </section>
+
+      <section class="view hidden" id="menuView">
+        <div class="filters">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="veg">Veg</button>
+          <button class="filter" data-filter="nonveg">Non-veg</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Emoji</th>
+                <th>Dish</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Calories</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dishesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view hidden" id="qrView">
+        <div class="panel">
+          <h2 class="section-title">Generate table QR codes</h2>
+          <form id="qrForm" class="form-grid">
+            <label class="span-2">Restaurant URL<input id="restaurantUrl" name="restaurantUrl"></label>
+            <label>Table count<input id="tableCount" name="tableCount" type="number" min="1" value="12"></label>
+            <div style="align-self:end"><button class="ghost-btn" type="submit">Generate QR codes</button></div>
+          </form>
+          <div class="qr-grid" id="qrGrid"></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="analyticsView">
+        <div class="analytics-grid">
+          <div class="panel">
+            <h2 class="section-title">Event totals</h2>
+            <div class="list" id="analyticsTotals"></div>
+          </div>
+          <div class="panel">
+            <h2 class="section-title">Top dishes</h2>
+            <div class="list" id="topDishes"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="ordersView">
+        <div class="panel">
+          <h2 class="section-title">Orders</h2>
+          <p class="muted">Live kitchen order management can be connected to the checkout flow next.</p>
+        </div>
+      </section>
+
+      <section class="view hidden" id="settingsView">
+        <div class="panel">
+          <h2 class="section-title">Settings</h2>
+          <p class="muted">Restaurant profile, branding, and payment settings belong here.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let restaurant = null;
+    let categories = [];
+    let dishes = [];
+    let analytics = null;
+    let currentFilter = 'all';
+    let currentView = 'dashboard';
+    let editingId = null;
+
+    const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+
+    document.getElementById('addDishToggle').addEventListener('click', () => {
+      document.getElementById('dishFormPanel').classList.toggle('hidden');
+    });
+    document.getElementById('dishForm').addEventListener('submit', createDish);
+    document.getElementById('qrForm').addEventListener('submit', generateQrCodes);
+    document.querySelectorAll('[data-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((item) => item.classList.remove('active'));
+        button.classList.add('active');
+        renderDishes();
+      });
+    });
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => switchView(button.dataset.view));
+    });
+
+    init();
+
+    async function init() {
+      const restaurantsPayload = await getJson('/api/restaurants');
+      restaurant = restaurantsPayload.data[0];
+      if (!restaurant) throw new Error('No restaurants found');
+      document.getElementById('restaurantLabel').textContent = `${restaurant.name} • ${restaurant.address || restaurant.slug}`;
+      document.getElementById('restaurantUrl').value = `${window.location.origin}/menu?restaurant=${restaurant.slug}`;
+      await Promise.all([loadMenuMeta(), loadDishes(), loadAnalytics()]);
+      renderStats();
+      renderCategoryOptions();
+      renderDishes();
+      renderAnalytics();
+    }
+
+    async function loadMenuMeta() {
+      const payload = await getJson(`/api/menu/${restaurant.slug}?table=1`);
+      categories = payload.data.categories;
+    }
+
+    async function loadDishes() {
+      const payload = await getJson(`/api/dishes?restaurant_id=${restaurant.id}`);
+      dishes = payload.data;
+    }
+
+    async function loadAnalytics() {
+      const payload = await getJson(`/api/restaurants/${restaurant.id}/analytics?days=7`);
+      analytics = payload.data;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('[data-view]').forEach((button) => button.classList.toggle('active', button.dataset.view === view));
+      document.querySelectorAll('.view').forEach((panel) => panel.classList.add('hidden'));
+      document.getElementById(`${view}View`).classList.remove('hidden');
+      document.getElementById('pageTitle').textContent = view.charAt(0).toUpperCase() + view.slice(1).replace('-', ' ');
+      document.getElementById('addDishToggle').style.display = view === 'menu' || view === 'dashboard' ? 'inline-block' : 'none';
+      if (view === 'analytics') {
+        loadAnalytics().then(() => {
+          renderStats();
+          renderAnalytics();
+        });
+      }
+    }
+
+    function renderStats() {
+      const top = analytics && analytics.top_ordered_dish ? `${analytics.top_ordered_dish.emoji || ''} ${analytics.top_ordered_dish.name}` : 'None yet';
+      const stats = [
+        ['Total dishes', analytics ? analytics.total_dishes : dishes.length],
+        ['Menu views today', analytics ? analytics.today.menu_views_today : 0],
+        ['AR views today', analytics ? analytics.today.ar_views_today : 0],
+        ['Top ordered dish', top]
+      ];
+      document.getElementById('statsRow').innerHTML = stats.map(([label, value]) => `
+        <article class="stat"><span>${label}</span><strong>${value}</strong></article>
+      `).join('');
+    }
+
+    function renderCategoryOptions() {
+      document.getElementById('categorySelect').innerHTML = categories.map((category) => `
+        <option value="${category.id}">${escapeHtml(category.name)}</option>
+      `).join('');
+    }
+
+    function renderDishes() {
+      const filtered = dishes.filter((dish) => {
+        if (currentFilter === 'veg') return dish.is_vegetarian;
+        if (currentFilter === 'nonveg') return !dish.is_vegetarian;
+        return true;
+      });
+      document.getElementById('dishesTable').innerHTML = filtered.map((dish) => (
+        editingId === dish.id ? renderEditRow(dish) : renderDishRow(dish)
+      )).join('');
+
+      document.querySelectorAll('[data-edit]').forEach((button) => {
+        button.addEventListener('click', () => {
+          editingId = Number(button.dataset.edit);
+          renderDishes();
+        });
+      });
+      document.querySelectorAll('[data-delete]').forEach((button) => {
+        button.addEventListener('click', () => deleteDish(Number(button.dataset.delete)));
+      });
+      document.querySelectorAll('[data-toggle]').forEach((button) => {
+        button.addEventListener('click', () => toggleStatus(Number(button.dataset.toggle)));
+      });
+      document.querySelectorAll('[data-cancel]').forEach((button) => {
+        button.addEventListener('click', () => {
+          editingId = null;
+          renderDishes();
+        });
+      });
+      document.querySelectorAll('[data-save]').forEach((button) => {
+        button.addEventListener('click', () => saveEdit(Number(button.dataset.save)));
+      });
+    }
+
+    function renderDishRow(dish) {
+      return `
+        <tr>
+          <td><div class="emoji">${dish.emoji || '🍽️'}</div></td>
+          <td><strong>${escapeHtml(dish.name)}</strong><div class="desc">${escapeHtml(dish.description || '')}</div></td>
+          <td>${escapeHtml(dish.category_name || 'Uncategorised')}</td>
+          <td>${currency.format(dish.price)}</td>
+          <td>${dish.calories || 0}</td>
+          <td><span class="badge ${dish.is_vegetarian ? 'veg' : 'nonveg'}"><span class="dot"></span>${dish.is_vegetarian ? 'Veg' : 'Non-veg'}</span></td>
+          <td><button class="status-btn" data-toggle="${dish.id}"><span class="badge ${dish.is_active ? 'active' : 'hidden-badge'}">${dish.is_active ? 'Active' : 'Hidden'}</span></button></td>
+          <td><div class="row-actions"><button class="ghost-btn" data-edit="${dish.id}">Edit</button><button class="danger-btn" data-delete="${dish.id}">Delete</button></div></td>
+        </tr>
+      `;
+    }
+
+    function renderEditRow(dish) {
+      return `
+        <tr>
+          <td><input id="edit-emoji-${dish.id}" value="${escapeAttr(dish.emoji || '🍽️')}"></td>
+          <td>
+            <input id="edit-name-${dish.id}" value="${escapeAttr(dish.name)}">
+            <textarea id="edit-description-${dish.id}">${escapeHtml(dish.description || '')}</textarea>
+            <input id="edit-allergens-${dish.id}" value="${escapeAttr(dish.allergens.map((item) => item.name).join(', '))}" placeholder="Allergens">
+          </td>
+          <td><select id="edit-category-${dish.id}">${categories.map((category) => `<option value="${category.id}" ${category.id === dish.category_id ? 'selected' : ''}>${escapeHtml(category.name)}</option>`).join('')}</select></td>
+          <td><input id="edit-price-${dish.id}" type="number" step="0.01" value="${dish.price}"></td>
+          <td><input id="edit-calories-${dish.id}" type="number" value="${dish.calories || 0}"><input id="edit-protein-${dish.id}" type="number" step="0.1" value="${dish.protein_g || 0}" placeholder="Protein"></td>
+          <td><select id="edit-type-${dish.id}"><option value="veg" ${dish.is_vegetarian ? 'selected' : ''}>Veg</option><option value="nonveg" ${!dish.is_vegetarian ? 'selected' : ''}>Non-veg</option></select></td>
+          <td><span class="badge ${dish.is_active ? 'active' : 'hidden-badge'}">${dish.is_active ? 'Active' : 'Hidden'}</span></td>
+          <td><div class="row-actions"><button class="ghost-btn" data-save="${dish.id}">Save</button><button class="danger-btn" data-cancel="${dish.id}">Cancel</button></div></td>
+        </tr>
+      `;
+    }
+
+    async function createDish(event) {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const type = data.get('type');
+      const body = {
+        restaurant_id: restaurant.id,
+        name: data.get('name'),
+        price: Number(data.get('price')),
+        category_id: Number(data.get('category_id')),
+        is_vegetarian: type === 'veg',
+        emoji: type === 'veg' ? '🥗' : '🍽️',
+        calories: Number(data.get('calories') || 0),
+        protein_g: Number(data.get('protein_g') || 0),
+        description: data.get('description'),
+        allergens: data.get('allergens')
+      };
+      await fetchJson('/api/dishes', 'POST', body);
+      event.target.reset();
+      document.getElementById('dishFormPanel').classList.add('hidden');
+      await refreshMenuData();
+    }
+
+    async function saveEdit(id) {
+      const type = document.getElementById(`edit-type-${id}`).value;
+      await fetchJson(`/api/dishes/${id}`, 'PUT', {
+        restaurant_id: restaurant.id,
+        emoji: document.getElementById(`edit-emoji-${id}`).value,
+        name: document.getElementById(`edit-name-${id}`).value,
+        description: document.getElementById(`edit-description-${id}`).value,
+        allergens: document.getElementById(`edit-allergens-${id}`).value,
+        category_id: Number(document.getElementById(`edit-category-${id}`).value),
+        price: Number(document.getElementById(`edit-price-${id}`).value),
+        calories: Number(document.getElementById(`edit-calories-${id}`).value),
+        protein_g: Number(document.getElementById(`edit-protein-${id}`).value),
+        is_vegetarian: type === 'veg'
+      });
+      editingId = null;
+      await refreshMenuData();
+    }
+
+    async function toggleStatus(id) {
+      const dish = dishes.find((item) => item.id === id);
+      await fetchJson(`/api/dishes/${id}`, 'PUT', { is_active: !dish.is_active });
+      await refreshMenuData();
+    }
+
+    async function deleteDish(id) {
+      if (!window.confirm('Delete this dish?')) return;
+      await fetchJson(`/api/dishes/${id}`, 'DELETE');
+      await refreshMenuData();
+    }
+
+    async function refreshMenuData() {
+      await Promise.all([loadMenuMeta(), loadDishes(), loadAnalytics()]);
+      renderCategoryOptions();
+      renderDishes();
+      renderStats();
+      renderAnalytics();
+    }
+
+    async function generateQrCodes(event) {
+      event.preventDefault();
+      const tableCount = Number(document.getElementById('tableCount').value || 1);
+      const baseUrl = new URL(document.getElementById('restaurantUrl').value || window.location.origin, window.location.origin);
+      const grid = document.getElementById('qrGrid');
+      grid.innerHTML = '<p class="muted">Generating QR codes...</p>';
+      const cards = [];
+      for (let table = 1; table <= tableCount; table += 1) {
+        const src = `/api/qr/generate?restaurant_id=${restaurant.id}&table=${table}&format=png&base_url=${encodeURIComponent(baseUrl.origin)}`;
+        cards.push(`
+          <div class="qr-card">
+            <img src="${src}" alt="Table ${table} QR code">
+            <strong>Table ${table}</strong>
+            <a href="${src}" download="menuar-table-${table}.png">Download PNG</a>
+          </div>
+        `);
+      }
+      grid.innerHTML = cards.join('');
+    }
+
+    function renderAnalytics() {
+      if (!analytics) return;
+      const totals = analytics.totals || {};
+      document.getElementById('analyticsTotals').innerHTML = [
+        ['Menu opens', totals.menu_views || 0],
+        ['Dish views', totals.dish_views || 0],
+        ['AR views', totals.ar_views || 0],
+        ['Adds to order', totals.add_to_order || 0]
+      ].map(([label, value]) => `<div class="list-row"><span>${label}</span><strong>${value}</strong></div>`).join('');
+
+      document.getElementById('topDishes').innerHTML = (analytics.top_dishes || []).map((dish) => `
+        <div class="list-row">
+          <span>${dish.emoji || '🍽️'} ${escapeHtml(dish.name)}</span>
+          <strong>${dish.adds || 0} adds • ${dish.ar_views || 0} AR</strong>
+        </div>
+      `).join('') || '<p class="muted">No dish activity yet.</p>';
+    }
+
+    async function getJson(url) {
+      const response = await fetch(url);
+      const payload = await response.json();
+      if (!payload.success) throw new Error(payload.error || 'Request failed');
+      return payload;
+    }
+
+    async function fetchJson(url, method, body) {
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const payload = await response.json();
+      if (!payload.success) throw new Error(payload.error || 'Request failed');
+      return payload;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, '&#096;');
+    }
+  </script>
+</body>
+</html>
